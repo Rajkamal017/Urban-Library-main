@@ -1,0 +1,7 @@
+.neon
+node_modules/
+dist/
+data/
+.env
+.env.*
+!.env.example

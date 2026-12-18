@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" class="dark" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#1D6FD1" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Urban Library" />
+    <title>The Urban Library · Dhanbad | Self-Study Hall & Private Cabins</title>
+    <meta
+      name="description"
+      content="The Urban Library in Hirapur, Dhanbad (Opp. Police Line Main Gate). Calm AC self-study cabins, personal key lockers, high-speed WiFi, and flexible Morning/Evening/Full-Day shifts."
+    />
+    <meta property="og:title" content="The Urban Library · Dhanbad" />
+    <meta
+      property="og:description"
+      content="A quiet space made for focus — AC self-study cabins, personal lockers, high-speed WiFi in Hirapur, Dhanbad."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      window.__deferredInstallPrompt = null;
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        window.__deferredInstallPrompt = e;
+        window.dispatchEvent(new Event('urban-install-ready'));
+      });
+      window.addEventListener('appinstalled', function () {
+        window.__deferredInstallPrompt = null;
+        window.dispatchEvent(new Event('urban-app-installed'));
+      });
+    </script>
+  </head>
+  <body class="antialiased selection:bg-[#2374C7]/30 selection:text-white">
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

@@ -1,0 +1,37 @@
+{
+  "name": "urban-library",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "concurrently \"node server/index.js\" \"vite\"",
+    "build": "vite build",
+    "render-build": "npm install --include=dev && npm run build",
+    "start": "node server/index.js",
+    "server": "node server/index.js",
+    "db:migrate": "node server/migrate.js",
+    "db:clean": "node server/reset-clean.js"
+  },
+  "dependencies": {
+    "@neon/config": "^1.16.0",
+    "@neon/env": "^2.1.27",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "html5-qrcode": "^2.3.9",
+    "lucide-react": "^0.511.0",
+    "pg": "^8.23.1",
+    "qrcode.react": "^4.2.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.7",
+    "@vitejs/plugin-react": "^4.4.1",
+    "concurrently": "^9.1.2",
+    "tailwindcss": "^4.1.7",
+    "vite": "^6.3.5"
+  }
+}
