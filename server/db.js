@@ -1,9 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import pg from 'pg';
+import { MongoClient } from 'mongodb';
 
-const { Pool } = pg;
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 
@@ -18,16 +17,70 @@ export function loadLocalEnv() {
 
 loadLocalEnv();
 
-const connectionString = process.env.DATABASE_URL;
-if (!connectionString) {
-  throw new Error('DATABASE_URL is not set. Run `neon env pull` or check .env.local.');
+let clientPromise = null;
+let cachedClient = null;
+let cachedDb = null;
+
+function resolveMongoConfig() {
+  const uri = String(process.env.MONGODB_URI || process.env.MONGO_URL || '').trim();
+  if (!uri) {
+    throw new Error('MONGODB_URI is not set. Check .env.local.');
+  }
+  const explicitDb = String(process.env.MONGODB_DB_NAME || '').trim();
+  return { uri, explicitDb };
 }
 
-export const pool = new Pool({
-  connectionString,
-  max: 10,
-  idleTimeoutMillis: 30000,
-});
+export async function connectDb() {
+  if (cachedDb) return cachedDb;
+  if (!clientPromise) {
+    const { uri, explicitDb } = resolveMongoConfig();
+    const client = new MongoClient(uri, {
+      maxPoolSize: 10,
+      serverSelectionTimeoutMS: 8000,
+    });
+    clientPromise = client
+      .connect()
+      .then((connected) => {
+        cachedClient = connected;
+        cachedDb = explicitDb ? connected.db(explicitDb) : connected.db();
+        return cachedDb;
+      })
+      .catch((err) => {
+        clientPromise = null;
+        throw err;
+      });
+  }
+  return clientPromise;
+}
+
+export async function getDb() {
+  return connectDb();
+}
+
+export async function closeDb() {
+  if (cachedClient) {
+    await cachedClient.close();
+    cachedClient = null;
+    cachedDb = null;
+    clientPromise = null;
+  }
+}
+
+export async function getNextSeq(name) {
+  const db = await getDb();
+  const res = await db.collection('counters').findOneAndUpdate(
+    { _id: name },
+    { $inc: { seq: 1 } },
+    { upsert: true, returnDocument: 'after' }
+  );
+  return Number(res.seq);
+}
+
+export function stripMongoId(doc) {
+  if (!doc) return null;
+  const { _id, ...rest } = doc;
+  return rest;
+}
 
 const IST_DATE_FORMATTER = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'Asia/Kolkata',

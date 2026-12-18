@@ -1,30 +1,24 @@
-import pg from 'pg';
-import { loadLocalEnv } from './db.js';
+import { loadLocalEnv, getDb, closeDb } from './db.js';
 
 loadLocalEnv();
 
-const { Client } = pg;
-
 export async function clearDemoRecords() {
-  const directUrl = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
-  if (!directUrl) {
-    throw new Error('DATABASE_URL_UNPOOLED or DATABASE_URL is required.');
-  }
+  const db = await getDb();
 
-  const client = new Client({ connectionString: directUrl });
-  await client.connect();
-  try {
-    await client.query('BEGIN');
-    await client.query('TRUNCATE TABLE attendance, payments, students RESTART IDENTITY CASCADE');
-    await client.query("UPDATE lockers SET student_id = NULL, status = 'available'");
-    await client.query('COMMIT');
-    console.log('Cleared demo students, payments, and attendance; all lockers reset to available.');
-  } catch (err) {
-    await client.query('ROLLBACK');
-    throw err;
-  } finally {
-    await client.end();
-  }
+  await Promise.all([
+    db.collection('attendance').deleteMany({}),
+    db.collection('payments').deleteMany({}),
+    db.collection('razorpay_orders').deleteMany({}),
+    db.collection('youpi_orders').deleteMany({}),
+    db.collection('students').deleteMany({}),
+    db.collection('counters').updateMany(
+      { _id: { $in: ['students', 'payments', 'attendance'] } },
+      { $set: { seq: 0 } }
+    ),
+    db.collection('lockers').updateMany({}, { $set: { student_id: null, status: 'available' } }),
+  ]);
+
+  console.log('Cleared demo students, payments, and attendance; all lockers reset to available.');
 }
 
 const isDirectRun =
@@ -32,9 +26,13 @@ const isDirectRun =
 
 if (isDirectRun) {
   clearDemoRecords()
-    .then(() => process.exit(0))
-    .catch((err) => {
+    .then(async () => {
+      await closeDb();
+      process.exit(0);
+    })
+    .catch(async (err) => {
       console.error('Reset failed:', err);
+      await closeDb();
       process.exit(1);
     });
 }

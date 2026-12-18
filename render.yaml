@@ -12,10 +12,10 @@ services:
         value: production
       - key: TZ
         value: Asia/Kolkata
-      - key: DATABASE_URL
+      - key: MONGODB_URI
         sync: false
-      - key: DATABASE_URL_UNPOOLED
-        sync: false
+      - key: MONGODB_DB_NAME
+        value: urban_library
       - key: SESSION_SECRET
         generateValue: true
       - key: OWNER_USERNAME
