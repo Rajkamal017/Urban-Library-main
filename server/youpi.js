@@ -39,6 +39,7 @@ function buildAuthHeaders({ merchantId, apiKey, idempotencyKey } = {}) {
   const headers = { 'Content-Type': 'application/json' };
   if (merchantId) headers['X-Merchant-Id'] = merchantId;
   if (apiKey) {
+    headers['X-Merchant-Key'] = apiKey;
     headers.Authorization = `Bearer ${apiKey}`;
     headers['x-api-key'] = apiKey;
   }
