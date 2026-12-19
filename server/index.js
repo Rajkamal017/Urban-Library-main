@@ -2455,6 +2455,9 @@ if (fs.existsSync(distDir)) {
 
 app.use((err, _req, res, _next) => {
   console.error('API Error:', err);
+  if (err?.expose && err?.message) {
+    return res.status(err.status || 502).json({ ok: false, message: err.message });
+  }
   res.status(500).json({ ok: false, message: 'Server database error. Please try again.' });
 });
 

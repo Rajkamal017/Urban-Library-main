@@ -49,10 +49,8 @@ export async function ensureSchema() {
     db.collection('payments').createIndex(
       { utr_number: 1 },
       {
-        unique: true,
         partialFilterExpression: {
           utr_number: { $type: 'string' },
-          status: { $ne: 'rejected' },
         },
       }
     ),

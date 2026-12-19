@@ -108,9 +108,14 @@ export async function createYoupiPayment({
   const rawCheckoutUrl = data.checkoutUrl || data.checkout_url || data.data?.checkoutUrl;
 
   if (!response.ok || !paymentId) {
-    const msg =
+    const rawMsg =
       data?.message || data?.error?.message || data?.error || 'Failed to create YouPI-PG payment.';
-    throw new Error(typeof msg === 'string' ? msg : 'Failed to create YouPI-PG payment.');
+    const err = new Error(
+      `YouPI-PG: ${typeof rawMsg === 'string' ? rawMsg : 'Failed to create payment.'}`
+    );
+    err.status = response.status >= 400 && response.status < 500 && response.status !== 401 ? response.status : 502;
+    err.expose = true;
+    throw err;
   }
 
   return {

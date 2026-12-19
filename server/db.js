@@ -36,7 +36,7 @@ export async function connectDb() {
     const { uri, explicitDb } = resolveMongoConfig();
     const client = new MongoClient(uri, {
       maxPoolSize: 10,
-      serverSelectionTimeoutMS: 8000,
+      serverSelectionTimeoutMS: 20000,
     });
     clientPromise = client
       .connect()
