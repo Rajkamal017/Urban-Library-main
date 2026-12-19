@@ -1223,7 +1223,13 @@ export default function StudentPortal({ studentId, activeTab, joinNotice, onDism
               <div className="flex justify-between">
                 <span className="text-[#B0A99F]">Status</span>
                 <span className="font-semibold">
-                  {receiptPayment.status === 'paid' ? 'Paid' : 'Pending Cash'}
+                  {receiptPayment.status === 'paid'
+                    ? 'Paid'
+                    : receiptPayment.status === 'pending_verification'
+                    ? 'Pending Verification'
+                    : receiptPayment.status === 'rejected'
+                    ? 'Rejected'
+                    : 'Pending Cash'}
                 </span>
               </div>
               <div className="flex justify-between border-t border-[#2A2521] pt-2 text-base font-bold">
