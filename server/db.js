@@ -7,6 +7,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 
 console.log("Changes made by dev2");
+console.log("Changes made by dev3");
 
 export function loadLocalEnv() {
   for (const filename of ['.env.local', '.env']) {
