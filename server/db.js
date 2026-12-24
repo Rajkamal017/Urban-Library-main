@@ -6,6 +6,8 @@ import { MongoClient } from 'mongodb';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 
+console.log("Changes made by dev2");
+
 export function loadLocalEnv() {
   for (const filename of ['.env.local', '.env']) {
     const filePath = path.join(rootDir, filename);
